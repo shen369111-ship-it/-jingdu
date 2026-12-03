@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindDigest 书萃 · AI 书籍精读与核心观点提炼平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: rgba(17, 24, 39, 0.72);
+      --bg-elevated: rgba(30, 41, 59, 0.65);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --accent: #6366f1;
+      --accent-2: #a855f7;
+    }
+    html[data-theme="parchment"] {
+      --bg-main: #f6f1e7;
+      --bg-card: rgba(255, 252, 245, 0.88);
+      --bg-elevated: rgba(237, 229, 213, 0.75);
+      --text-main: #1f2937;
+      --text-muted: #57534e;
+      --border-subtle: rgba(120, 113, 108, 0.22);
+      --accent: #b45309;
+      --accent-2: #d97706;
+    }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .font-serif-book {
+      font-family: 'Noto Serif SC', Georgia, serif;
+    }
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+    }
+    .glass-elevated {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+    }
+    .text-muted-custom {
+      color: var(--text-muted);
+    }
+    .paywall-blur {
+      filter: blur(5px);
+      user-select: none;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-40 glass border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-6">
+        <button onclick="switchPage('hero')" class="flex items-center gap-2.5 text-left group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-amber-400 flex items-center justify-center text-white font-extrabold shadow-lg">
+            M
+          </div>
+          <div>
+            <span class="font-bold tracking-tight text-base block leading-none">MindDigest 书萃</span>
+            <span class="text-[11px] text-muted-custom">AI 书籍精读商用引擎</span>
+          </div>
+        </button>
+
+        <nav class="hidden md:flex items-center gap-1 text-sm">
+          <button data-nav="hero" onclick="switchPage('hero')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-white/5 transition">首页</button>
+          <button data-nav="discover" onclick="switchPage('discover')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-white/5 transition">无限推荐</button>
+          <button data-nav="reader" onclick="switchPage('reader')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-white/5 transition">精读工作台</button>
+          <button data-nav="community" onclick="switchPage('community')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-white/5 transition">书社共创</button>
+          <button data-nav="dashboard" onclick="switchPage('dashboard')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-white/5 transition">云端书房</button>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span id="proBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+          Free 版
+        </span>
+        <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl glass-elevated text-xs font-medium hover:opacity-90 transition">
+          <span id="themeLabel">护眼羊皮纸</span>
+        </button>
+        <button id="authActionBtn" onclick="openAuthModal()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+          登录 / 同步
+        </button>
+      </div>
+    </div>
+
+    <!-- 移动端底部/次级快捷导航 -->
+    <div class="flex md:hidden items-center justify-around border-t border-[var(--border-subtle)] py-1.5 text-xs">
+      <button onclick="switchPage('hero')" class="px-2 py-1">首页</button>
+      <button onclick="switchPage('discover')" class="px-2 py-1">推荐</button>
+      <button onclick="switchPage('reader')" class="px-2 py-1">精读</button>
+      <button onclick="switchPage('community')" class="px-2 py-1">共创</button>
+      <button onclick="switchPage('dashboard')" class="px-2 py-1">书房</button>
+    </div>
+  </header>
+
+  <!-- 主内容容器 -->
+  <main class="flex-1">
+
+    <!-- 1. 大气 Hero 首页 -->
+    <section id="page-hero" class="page-section max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-20">
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-elevated text-xs mb-6">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>结构化拆解 · 核心观点提炼 · Supabase 云端同步</span>
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight mb-5">
+          15 分钟，吸收一本好书的
+          <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-amber-300 bg-clip-text text-transparent">底层逻辑</span>
+        </h1>
+        <p class="text-base sm:text-lg text-muted-custom leading-relaxed mb-8">
+          输入书名、粘贴文章段落或上传本地文本，即时生成核心观点拆解、逻辑框架与行动清单，并自动同步至你的云端书房。
+        </p>
+
+        <!-- 核心交互拆解框 -->
+        <div class="glass rounded-2xl p-4 sm:p-5 shadow-2xl text-left">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="heroBookInput" type="text" placeholder="输入书名（如《原则》《纳瓦尔宝典》）或粘贴文本内容..."
+              class="flex-1 px-4 py-3 rounded-xl bg-black/20 border border-[var(--border-subtle)] text-sm focus:outline-none focus:border-indigo-500" />
+            <label class="px-4 py-3 rounded-xl glass-elevated text-xs sm:text-sm font-medium cursor-pointer hover:opacity-90 flex items-center justify-center shrink-0">
+              上传 TXT / MD
+              <input id="heroFileInput" type="file" accept=".txt,.md" class="hidden" onchange="handleFileUpload(event)" />
+            </label>
+            <button onclick="runInstantDigest()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold shadow-lg shrink-0 transition">
+              立即精读提炼
+            </button>
+          </div>
+
+          <textarea id="heroRawText" rows="2" placeholder="可选：直接粘贴书摘、长文或笔记草稿，AI 将结合书名优先提炼核心观点..."
+            class="mt-3 w-full px-4 py-2.5 rounded-xl bg-black/15 border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-indigo-500"></textarea>
+
+          <!-- 3 个热门书籍快捷标签 -->
+          <div class="mt-3.5 flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-muted-custom">热门样书一键拆解：</span>
+            <button onclick="quickDemoBook('principles')" class="px-3 py-1 rounded-full glass-elevated hover:border-indigo-400 transition">《原则》</button>
+            <button onclick="quickDemoBook('naval')" class="px-3 py-1 rounded-full glass-elevated hover:border-indigo-400 transition">《纳瓦尔宝典》</button>
+            <button onclick="quickDemoBook('thinking')" class="px-3 py-1 rounded-full glass-elevated hover:border-indigo-400 transition">《思考，快与慢》</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bento Grid 核心卖点展示 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-14">
+        <div class="glass rounded-2xl p-6">
+          <div class="text-xs font-semibold text-indigo-400 mb-2">01 / 结构化提炼</div>
+          <h3 class="text-lg font-bold mb-2">一句话主旨 + 核心观点矩阵</h3>
+          <p class="text-sm text-muted-custom leading-relaxed">剥离冗余叙事，提炼 4 大核心观点、全书逻辑闭环与可落地的行动清单 Checklist。</p>
+        </div>
+        <div class="glass rounded-2xl p-6">
+          <div class="text-xs font-semibold text-purple-400 mb-2">02 / 沉浸伴读与金句海报</div>
+          <h3 class="text-lg font-bold mb-2">划线批注 + 伴读追问 + 海报导出</h3>
+          <p class="text-sm text-muted-custom leading-relaxed">三栏式阅读工作台支持段落高亮写笔记、伴读问答，一键生成适合社交分享的金句卡片。</p>
+        </div>
+        <div class="glass rounded-2xl p-6">
+          <div class="text-xs font-semibold text-amber-400 mb-2">03 / 商用闭环与云端同步</div>
+          <h3 class="text-lg font-bold mb-2">免费试读 + Pro 会员解锁 + 云端书架</h3>
+          <p class="text-sm text-muted-custom leading-relaxed">支持 Free 免费预览前 30% 核心观点，Pro 会员解锁全文深度拆解、书签与笔记跨设备同步。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 书籍精读与核心观点三栏详情页 -->
+    <section id="page-reader" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-[var(--border-subtle)]">
+        <div>
+          <span id="readerCategory" class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-400 font-medium">商业管理</span>
+          <h2 id="readerTitle" class="text-2xl sm:text-3xl font-extrabold mt-2">《原则》</h2>
+          <p id="readerAuthor" class="text-sm text-muted-custom mt-1">瑞·达利欧 · 预计精读 14 分钟</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="addCurrentBookToShelf()" class="px-4 py-2 rounded-xl glass-elevated text-xs font-semibold hover:opacity-90">
+            + 加入云端书架
+          </button>
+          <button onclick="exportCurrentBookMarkdown()" class="px-4 py-2 rounded-xl glass-elevated text-xs font-semibold hover:opacity-90">
+            导出 Markdown
+          </button>
+          <button onclick="openPosterModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
+            生成金句海报
+          </button>
+        </div>
+      </div>
+
+      <!-- 三栏布局：左大纲 / 中精读 / 右AI伴读 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左栏：章节大纲与进度 -->
+        <aside class="lg:col-span-3 glass rounded-2xl p-4 h-fit">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="font-semibold">精读进度</span>
+            <span id="readerProgressText" class="text-indigo-400 font-bold">25%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-black/25 overflow-hidden mb-4">
+            <div id="readerProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 w-1/4 transition-all"></div>
+          </div>
+          <div class="text-xs font-semibold text-muted-custom uppercase tracking-wider mb-2">阅读导览</div>
+          <ul id="readerOutlineList" class="space-y-1.5 text-sm"></ul>
+        </aside>
+
+        <!-- 中栏：精读内容主区 -->
+        <article class="lg:col-span-6 glass rounded-2xl p-5 sm:p-7 space-y-6">
+          <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/25">
+            <div class="text-xs font-bold text-indigo-400 mb-1">一句话核心主旨</div>
+            <p id="readerOneLiner" class="font-serif-book text-base sm:text-lg leading-relaxed"></p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold mb-3">核心观点深度拆解</h3>
+            <div id="readerViewpoints" class="space-y-4"></div>
+          </div>
+
+          <div class="p-4 rounded-xl glass-elevated">
+            <h4 class="text-sm font-bold mb-1.5">全书逻辑框架</h4>
+            <p id="readerFramework" class="text-sm text-muted-custom leading-relaxed"></p>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-bold mb-2">行动指南 Checklist</h4>
+            <ul id="readerChecklist" class="space-y-2 text-sm"></ul>
+          </div>
+
+          <!-- 划线高亮与写想法 -->
+          <div class="pt-4 border-t border-[var(--border-subtle)]">
+            <h4 class="text-sm font-bold mb-2">保存金句高亮与个人批注（同步云端）</h4>
+            <div class="space-y-2.5">
+              <input id="highlightQuoteInput" type="text" placeholder="输入或粘贴你想高亮的金句..."
+                class="w-full px-3.5 py-2 rounded-xl bg-black/20 border border-[var(--border-subtle)] text-xs" />
+              <div class="flex gap-2">
+                <input id="highlightNoteInput" type="text" placeholder="写下你的思考或应用场景..."
+                  class="flex-1 px-3.5 py-2 rounded-xl bg-black/20 border border-[var(--border-subtle)] text-xs" />
+                <button onclick="saveHighlightNote()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">
+                  存入笔记
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 右栏：AI 伴读助手 -->
+        <aside class="lg:col-span-3 glass rounded-2xl p-4 flex flex-col h-[540px]">
+          <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+            <div>
+              <h3 class="text-sm font-bold">AI 伴读教练</h3>
+              <p class="text-[11px] text-muted-custom">苏格拉底式追问与落地拆解</p>
+            </div>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-purple-500/15 text-purple-300">上下文已载入</span>
+          </div>
+
+          <div id="companionMessages" class="flex-1 overflow-y-auto py-3 space-y-3 text-xs">
+            <div class="p-3 rounded-xl glass-elevated leading-relaxed">
+              你好！我已经载入当前书籍的核心框架。你可以问我：“这个观点如何应用到我的日常决策中？”或“请用反例挑战第 1 个观点”。
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--border-subtle)] flex gap-2">
+            <input id="companionInput" type="text" placeholder="向本书 AI 提问..."
+              onkeydown="if(event.key==='Enter') sendCompanionQuestion()"
+              class="flex-1 px-3 py-2 rounded-xl bg-black/20 border border-[var(--border-subtle)] text-xs" />
+            <button onclick="sendCompanionQuestion()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
+              发送
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. 无限瀑布流推荐页 -->
+    <section id="page-discover" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">无限精读推荐流</h2>
+          <p class="text-sm text-muted-custom mt-1">滑动至底部自动加载更多精选拆解，支持一键收藏至云端书架</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-muted-custom">排序：</span>
+          <select id="discoverSort" onchange="renderDiscoverGrid(true)" class="px-3 py-2 rounded-xl glass-elevated text-xs">
+            <option value="hot">本周最热</option>
+            <option value="featured">编辑精选</option>
+            <option value="community">最新共创</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 分类筛选标签 -->
+      <div id="discoverCategories" class="flex flex-wrap gap-2 mb-7"></div>
+
+      <!-- 书籍卡片网格 -->
+      <div id="discoverGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- 无限滚动触发哨兵 -->
+      <div id="infiniteSentinel" class="mt-10 py-6 text-center text-xs text-muted-custom">
+        正在准备更多精读书单...
+      </div>
+    </section>
+
+    <!-- 4. 书社共创页 -->
+    <section id="page-community" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 space-y-6">
+          <div class="glass rounded-2xl p-5">
+            <h2 class="text-xl font-bold mb-1">书社共创发布器</h2>
+            <p class="text-xs text-muted-custom mb-4">分享你用 AI 提炼的书籍笔记，优质共创将进入公共书库与领读人榜单</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              <input id="postBookTitle" type="text" placeholder="书名（如《穷查理宝典》）"
+                class="px-3.5 py-2 rounded-xl bg-black/20 border border-[var(--border-subtle)] text-xs" />
+              <select id="postCategory" class="px-3.5 py-2 rounded-xl glass-elevated text-xs">
+                <option value="商业管理">商业管理</option>
+                <option value="心理学">心理学</option>
+                <option value="个人成长">个人成长</option>
+                <option value="硬核科技">硬核科技</option>
+                <option value="哲学社科">哲学社科</option>
+              </select>
+            </div>
+            <input id="postOneLiner" type="text" placeholder="一句话核心洞察..."
+              class="w-full px-3.5 py-2 rounded-xl bg-black/20 border border-[var(--border-subtle)] text-xs mb-3" />
+            <textarea id="postContent" rows="3" placeholder="写出你的精读拆解或关键启发..."
+              class="w-full px-3.5 py-2 rounded-xl bg-black/20 border border-[var(--border-subtle)] text-xs mb-3"></textarea>
+            <button onclick="publishCommunityPost()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
+              发布共创笔记
+            </button>
+          </div>
+
+          <div id="communityFeed" class="space-y-4"></div>
+        </div>
+
+        <!-- 右侧：本周领读人排行榜 -->
+        <aside class="lg:col-span-4 glass rounded-2xl p-5 h-fit">
+          <h3 class="text-base font-bold mb-4">本周领读人排行榜</h3>
+          <div id="leaderboardList" class="space-y-3 text-sm"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5. 个人中心与云端书房 -->
+    <section id="page-dashboard" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div class="glass rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xl font-extrabold" id="dashAvatarLetter">
+            书
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 id="dashNickname" class="text-xl font-extrabold">书萃探索者</h2>
+              <span id="dashTierPill" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-500/20 text-muted-custom">Free 免费版</span>
+            </div>
+            <p id="dashSyncStatus" class="text-xs text-muted-custom mt-1">当前状态：本地/云端同步就绪</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="openPaywallModal('升级 Pro 会员解锁全部深度拆解与无限导出')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-bold">
+            开通 / 管理 Pro 会员
+          </button>
+          <button onclick="openAuthModal()" class="px-4 py-2 rounded-xl glass-elevated text-xs font-semibold">
+            账号与云端设置
+          </button>
+        </div>
+      </div>
+
+      <!-- 个人资料快速编辑 -->
+      <div class="glass rounded-2xl p-5">
+        <h3 class="text-sm font-bold mb-3">个人资料与阅读偏好</h3>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="profileNicknameInput" type="text" placeholder="修改你的昵称..."
+            class="flex-1 px-3.5 py-2 rounded-xl bg-black/20 border border-[var(--border-subtle)] text-xs" />
+          <input id="profilePrefInput" type="text" placeholder="阅读偏好（如：商业管理, 心理学）"
+            class="flex-1 px-3.5 py-2 rounded-xl bg-black/20 border border-[var(--border-subtle)] text-xs" />
+          <button onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
+            保存资料
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 我的云端书架 -->
+        <div class="glass rounded-2xl p-5">
+          <h3 class="text-base font-bold mb-3">我的云端书架</h3>
+          <div id="myBookshelfList" class="space-y-3 text-sm"></div>
+        </div>
+
+        <!-- 云端笔记与高亮库 -->
+        <div class="glass rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold">云端划线与笔记库</h3>
+            <button onclick="exportHighlightsMarkdown()" class="text-xs px-3 py-1 rounded-lg glass-elevated hover:opacity-90">
+              导出全部笔记 (.md)
+            </button>
+          </div>
+          <div id="myHighlightsList" class="space-y-3 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="border-t border-[var(--border-subtle)] py-6 text-center text-xs text-muted-custom">
+    MindDigest 书萃 · 精读拆解由 AI 辅助生成，请支持正版原著 · 适配 GitHub Pages 与 Supabase 云端同步
+  </footer>
+
+  <!-- 登录 / Supabase 配置弹窗 -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">账号登录与 Supabase 云端配置</h3>
+        <button onclick="closeModal('authModal')" class="text-muted-custom hover:text-white text-sm">✕</button>
+      </div>
+      <p class="text-xs text-muted-custom leading-relaxed">
+        项目 ID 已预设为 <code class="text-indigo-400">huvhglkwoermzoosvozn</code>。填入你的 Supabase Publishable / Anon Key 即可开启真实云端注册登录与数据同步（未填时自动使用本地持久化存储）。
+      </p>
+      <div class="space-y-2.5 text-xs">
+        <label class="block text-muted-custom">Supabase Publishable / Anon Key</label>
+        <input id="sbKeyInput" type="password" placeholder="粘贴你的 Supabase Publishable Key..."
+          class="w-full px-3.5 py-2 rounded-xl bg-black/25 border border-[var(--border-subtle)]" />
+        <button onclick="saveSupabaseConfig()" class="w-full py-2 rounded-xl glass-elevated font-semibold hover:opacity-90">
+          保存并连接 Supabase
+        </button>
+      </div>
+      <hr class="border-[var(--border-subtle)]" />
+      <div class="space-y-2.5 text-xs">
+        <input id="authEmail" type="email" placeholder="邮箱地址"
+          class="w-full px-3.5 py-2 rounded-xl bg-black/25 border border-[var(--border-subtle)]" />
+        <input id="authPassword" type="password" placeholder="密码（至少 6 位）"
+          class="w-full px-3.5 py-2 rounded-xl bg-black/25 border border-[var(--border-subtle)]" />
+        <div class="flex gap-2">
+          <button onclick="signInEmail()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">
+            邮箱登录
+          </button>
+          <button onclick="signUpEmail()" class="flex-1 py-2.5 rounded-xl glass-elevated font-semibold">
+            注册新账号
+          </button>
+        </div>
+        <button id="signOutBtn" onclick="signOutUser()" class="hidden w-full py-2 rounded-xl bg-rose-500/20 text-rose-300 font-semibold">
+          退出当前账号
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 商用 Pro 付费墙弹窗 -->
+  <div id="paywallModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">MindDigest Pro 会员</span>
+        <button onclick="closeModal('paywallModal')" class="text-muted-custom hover:text-white text-sm">✕</button>
+      </div>
+      <h3 id="paywallReason" class="text-xl font-extrabold">解锁全部深度拆解与无限导出</h3>
+      <p class="text-xs text-muted-custom leading-relaxed">
+        升级 Pro 会员即可解锁全书核心观点深度解析、无限次 AI 伴读追问、Markdown / 金句海报无水印导出，以及云端书架扩容。
+      </p>
+      <div class="p-4 rounded-xl glass-elevated flex items-baseline justify-between">
+        <div>
+          <div class="text-sm font-bold">年度畅读会员</div>
+          <div class="text-xs text-muted-custom">支持对接 Stripe / 微信支付宝 Webhook</div>
+        </div>
+        <div class="text-2xl font-extrabold text-amber-400">¥199<span class="text-xs font-normal text-muted-custom">/年</span></div>
+      </div>
+      <button onclick="activateProDemo()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-sm font-extrabold">
+        立即激活 Pro 会员体验
+      </button>
+    </div>
+  </div>
+
+  <!-- 金句海报预览弹窗 -->
+  <div id="posterModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">金句分享卡片预览</h3>
+        <button onclick="closeModal('posterModal')" class="text-muted-custom hover:text-white text-sm">✕</button>
+      </div>
+      <div class="rounded-2xl p-6 bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-white border border-white/15 space-y-4">
+        <div class="text-xs uppercase tracking-widest text-amber-300">MINDDIGEST · 书萃金句</div>
+        <blockquote id="posterQuoteText" class="font-serif-book text-lg leading-relaxed"></blockquote>
+        <div id="posterBookMeta" class="text-xs text-slate-300 pt-3 border-t border-white/10"></div>
+      </div>
+      <button onclick="copyPosterText()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
+        复制金句文案与排版
+      </button>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold border border-white/15 shadow-xl"></div>
+
+  <script>
+    // ================= 1. 初始化状态与预置书库 =================
+    const SUPABASE_URL = "https://huvhglkwoermzoosvozn.supabase.co";
+    let sbClient = null;
+    let currentUser = null;
+
+    const SEED_BOOKS = [
+      {
+        id: "b-principles",
+        slug: "principles",
+        title: "《原则》",
+        author: "瑞·达利欧",
+        category: "商业管理",
+        readTime: 14,
+        likes: 428,
+        saves: 912,
+        isFeatured: true,
+        oneLiner: "把生活和投资中的每一次成功与痛苦拆解为可复用的算法与原则，用极度求真代替情绪化反应。",
+        viewpoints: [
+          {
+            id: "vp-1",
+            title: "1. 痛苦 + 反思 = 进步",
+            summary: "面对痛苦时不要逃避，把它当作大脑发出的信号灯，停下来诊断根本原因。",
+            detail: "大多数人在遇到挫折时急于转移注意力或归咎外部。达利欧建议在痛苦出现时冷静抽离，区分‘机缘巧合的错误’与‘行为模式导致的错误’，从而写出新的应对规则。",
+            isFree: true
+          },
+          {
+            id: "vp-2",
+            title: "2. 拥抱现实，正视残酷真相",
+            summary: "只有按照事物本来的样子去应对，而不是按你希望的样子，才能做出高胜率决策。",
+            detail: "高维度思考者不被执念绑架。当你把主观偏好与客观事实剥离，就能更早识别风险敞口并调整仓位或策略。",
+            isFree: false
+          },
+          {
+            id: "vp-3",
+            title: "3. 极度透明与创意择优",
+            summary: "建立可信度加权机制，让最好的想法胜出，而不是最高职位的想法胜出。",
+            detail: "在团队与组织协作中，记录决策依据与历史结果，评估每个人在特定议题上的历史胜率，让讨论围绕事实展开。",
+            isFree: false
+          },
+          {
+            id: "vp-4",
+            title: "4. 机器思维与五步闭环",
+            summary: "设定目标 → 发现问题 → 诊断根因 → 设计方案 → 坚定执行，循环迭代。",
+            detail: "五步法本质是一台自我进化的决策机器：卡在任何一步都会导致目标落空，针对短板补齐流程即可持续提效。",
+            isFree: false
+          }
+        ],
+        framework: "五步进化闭环（目标-问题-诊断-设计-执行） + 机器化原则沉淀 + 可信度加权决策。",
+        checklist: [
+          "记录本周遇到的 1 次失误或情绪波动，写出 1 条可复用的修正规则",
+          "在重要决策前列出 3 个可能出错的盲点与应对预案",
+          "与可信度高的伙伴交叉验证关键假设"
+        ],
+        goldenQuote: "不要害怕你无法避免的痛苦，把每一次痛苦都变成一次原则升级。"
+      },
+      {
+        id: "b-naval",
+        slug: "naval",
+        title: "《纳瓦尔宝典》",
+        author: "埃里克·乔根森",
+        category: "个人成长",
+        readTime: 11,
+        likes: 516,
+        saves: 1120,
+        isFeatured: true,
+        oneLiner: "财富是当你睡觉时也能为你赚钱的资产，核心在于打造不可替代的专长并叠加零边际成本杠杆。",
+        viewpoints: [
+          {
+            id: "vp-n1",
+            title: "1. 寻找‘对你不像是工作’的专长",
+            summary: "真正的护城河来自你天生好奇、别人却需要刻苦训练才能勉强学会的能力。",
+            detail: "如果某件事对你来说像玩游戏一样自然，而外界又愿意为此付费，这就是你的个人垄断起点。",
+            isFree: true
+          },
+          {
+            id: "vp-n2",
+            title: "2. 许可型杠杆 vs 无许可杠杆",
+            summary: "资本与劳动力需要他人许可，代码与媒体内容则是无需许可的现代杠杆。",
+            detail: "写一段代码、发一篇深度内容或制作一套数字产品，复制边际成本接近于零，能够实现非线性放大。",
+            isFree: false
+          },
+          {
+            id: "vp-n3",
+            title: "3. 长期博弈与复利声誉",
+            summary: "与长期主义者做长期游戏，用可预测的诚实积累信任复利。",
+            detail: "短期投机消耗信用，长期透明输出则让机会主动向你聚集，降低交易摩擦。",
+            isFree: false
+          },
+          {
+            id: "vp-n4",
+            title: "4. 幸福是一种可训练的技能",
+            summary: "减少对外部欲望的追逐，把注意力收回当下，幸福感会显著提升。",
+            detail: "欲望本质上是你对自己不满意的契约；减少不必要的欲望，比盲目扩张更容易获得平静。",
+            isFree: false
+          }
+        ],
+        framework: "专长定位（独特技能） × 杠杆放大（代码/媒体/资本） × 长期复利心智。",
+        checklist: [
+          "列出 3 项你做得比同龄人轻松且有热情的能力",
+          "思考如何将其中 1 项沉淀为可复用的数字资产或内容",
+          "删减 1 个纯消耗注意力的低价值社交或信息源"
+        ],
+        goldenQuote: "靠出卖时间换钱很难走向自由，打造属于你的杠杆与资产才是关键。"
+      },
+      {
+        id: "b-thinking",
+        slug: "thinking-fast-and-slow",
+        title: "《思考，快与慢》",
+        author: "丹尼尔·卡尼曼",
+        category: "心理学",
+        readTime: 16,
+        likes: 389,
+        saves: 845,
+        isFeatured: true,
+        oneLiner: "人类大脑由直觉快系统（系统 1）与审慎慢系统（系统 2）驱动，认清认知偏差是改善决策的第一步。",
+        viewpoints: [
+          {
+            id: "vp-t1",
+            title: "1. 系统 1 与系统 2 的分工与懒惰",
+            summary: "系统 1 自动、快速、省力但易出错；系统 2 理性、耗能但经常偷懒同意系统 1。",
+            detail: "大多数时候我们以为自己在理性分析，实则是系统 2 为系统 1 的直觉找合理化借口。",
+            isFree: true
+          },
+          {
+            id: "vp-t2",
+            title: "2. 损失厌恶大于获得快乐",
+            summary: "失去同等金额带来的痛苦，大约是获得同等金额快乐的两倍。",
+            detail: "损失厌恶会让人们在面临亏损时过度冒险，或在面临盈利时过早止盈，破坏长期期望值。",
+            isFree: false
+          },
+          {
+            id: "vp-t3",
+            title: "3. 锚定效应与可得性偏差",
+            summary: "第一印象与眼前容易想起的案例，会扭曲我们对真实概率的估计。",
+            detail: "做重要估算前先引入外部基准率（Outside View），避免被单一故事线牵着鼻子走。",
+            isFree: false
+          },
+          {
+            id: "vp-t4",
+            title: "4. 体验自我与记忆自我的分歧",
+            summary: "记住一段经历的往往是峰终时刻与结局，而非每一秒的平均感受。",
+            detail: "设计产品体验或个人生活时，峰终体验决定了人们最终如何评价与回顾它。",
+            isFree: false
+          }
+        ],
+        framework: "双系统认知模型 → 常见启发式偏差识别 → 外部基准率校准与决策清单。",
+        checklist: [
+          "在做大额或关键决定前，强制延迟 24 小时启动系统 2 复核",
+          "用历史基准数据检验‘这次不一样’的乐观直觉",
+          "关注关键节点与收尾体验，而非过度纠结微小噪音"
+        ],
+        goldenQuote: "我们最大的盲点在于以为自己看到了事物的全貌，而实际上只看到了冰山一角。"
+      },
+      {
+        id: "b-zero-to-one",
+        slug: "zero-to-one",
+        title: "《从 0 到 1》",
+        author: "彼得·蒂尔",
+        category: "硬核科技",
+        readTime: 12,
+        likes: 312,
+        saves: 690,
+        isFeatured: false,
+        oneLiner: "竞争是给失败者准备的，真正的商业价值源于创造独一无二的垄断性创新（从 0 到 1）。",
+        viewpoints: [
+          {
+            id: "vp-z1",
+            title: "1. 从 0 到 1 与从 1 到 N",
+            summary: "复制成熟模式叫 1 到 N，创造全新事物叫 0 到 1。",
+            detail: "两者同样重要，但唯有 0 到 1 能开辟全新的价值增量空间。",
+            isFree: true
+          },
+          {
+            id: "vp-z2",
+            title: "2. 秘密与逆向共识",
+            summary: "伟大的事业往往始于别人尚未看见或不敢承认的真相。",
+            detail: "问自己：有哪些重要真理是大多数人不同意的？答案里藏着早期机会。",
+            isFree: false
+          },
+          {
+            id: "vp-z3",
+            title: "3. 垄断特征与规模效应",
+            summary: "高毛利、专有技术、网络效应与品牌护城河共同构成持久优势。",
+            detail: "从极小细分市场切入并拿下高份额，再逐步向相邻市场扩展。",
+            isFree: false
+          },
+          {
+            id: "vp-z4",
+            title: "4. 幂律分布思维",
+            summary: "少数关键决策与核心资产贡献了绝大部分回报。",
+            detail: "把精力集中在真正改变格局的少数关键变量上。",
+            isFree: false
+          }
+        ],
+        framework: "逆向洞察 → 切入细分市场 → 构筑护城河与规模效应。",
+        checklist: [
+          "写下你所在领域中 1 个反常识但可验证的观察",
+          "盘点当前投入中哪些属于低杠杆的重复劳动"
+        ],
+        goldenQuote: "所有成功的企业都是不同的：它们通过解决一个独一无二的问题而获得垄断地位。"
+      },
+      {
+        id: "b-stoicism",
+        slug: "meditations",
+        title: "《沉思录》",
+        author: "马可·奥勒留",
+        category: "哲学社科",
+        readTime: 13,
+        likes: 365,
+        saves: 780,
+        isFeatured: true,
+        oneLiner: "外部事件无法直接伤害你，真正起决定作用的是你对事件的判断与内在定力。",
+        viewpoints: [
+          {
+            id: "vp-s1",
+            title: "1. 控制二分法",
+            summary: "区分可控之事（自己的态度、行动、价值观）与不可控之事（他人评价、外部波动）。",
+            detail: "把能量集中在可控范围内，是缓解焦虑与内耗最直接的心理工具。",
+            isFree: true
+          },
+          {
+            id: "vp-s2",
+            title: "2. 事前负向可视化",
+            summary: "提前预演潜在困难并接纳它，能大幅降低突发冲击的破坏力。",
+            detail: "不是悲观消极，而是保持清醒与从容的准备度。",
+            isFree: false
+          },
+          {
+            id: "vp-s3",
+            title: "3. 共同体责任与克制",
+            summary: "在复杂压力下保持节制、公正与理性，不被情绪牵着走。",
+            detail: "每日晚间复盘：今天哪里做得更好，哪里可以更克制。",
+            isFree: false
+          },
+          {
+            id: "vp-s4",
+            title: "4. 回归当下",
+            summary: "过去已成定局，未来尚未发生，真正能掌控的只有此刻的选择。",
+            detail: "专注眼前的这一步行动，杂念自然会减弱。",
+            isFree: false
+          }
+        ],
+        framework: "情绪抽离 → 可控/不可控分流 → 每日克制复盘。",
+        checklist: [
+          "遇到烦心事时，写下‘这件事里哪 1 点是我今天能控制的’",
+          "睡前用 3 分钟复盘当日最值得肯定的 1 个克制瞬间"
+        ],
+        goldenQuote: "你的幸福取决于你思想的质量。"
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      theme: "dark",
+      supabaseKey: "",
+      isPro: false,
+      profile: {
+        nickname: "书萃探索者",
+        preferences: ["商业管理", "心理学"]
+      },
+      currentBookSlug: "principles",
+      discoverCategory: "全部",
+      discoverPage: 1,
+      bookshelf: [
+        { slug: "principles", title: "《原则》", author: "瑞·达利欧", status: "reading", progress: 45 },
+        { slug: "naval", title: "《纳瓦尔宝典》", author: "埃里克·乔根森", status: "want_to_read", progress: 10 }
+      ],
+      highlights: [
+        {
+          id: "h-1",
+          bookTitle: "《原则》",
+          quote: "不要害怕你无法避免的痛苦，把每一次痛苦都变成一次原则升级。",
+          note: "遇到突发挫折时先写下原因，不要急着发泄。",
+          tag: "决策原则"
+        }
+      ],
+      communityPosts: [
+        {
+          id: "p-1",
+          author: "林深",
+          bookTitle: "《纳瓦尔宝典》",
+          category: "个人成长",
+          oneLiner: "把一次性劳动变成可复制的代码或文字，是普通人积累杠杆的起点。",
+          content: "读完最大的感受是不要把时间全部耗在无法复用的琐事上，哪怕每天只沉淀 30 分钟可复用的知识模块或工具脚本，一年后也会有明显差异。",
+          upvotes: 64
+        },
+        {
+          id: "p-2",
+          author: "苏晚",
+          bookTitle: "《思考，快与慢》",
+          category: "心理学",
+          oneLiner: "很多焦虑源于系统 1 在没有充分信息时强行编造完整故事。",
+          content: "在复盘交易或项目决策时，先看客观数据与概率分布，再看个人感受，能少踩很多情绪坑。",
+          upvotes: 49
+        }
+      ]
+    };
+
+    let appState = loadLocalState();
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem("minddigest_state_v1");
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) }
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveLocalState() {
+      localStorage.setItem("minddigest_state_v1", JSON.stringify(appState));
+      syncToSupabaseIfReady();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add("hidden"), 2600);
+    }
+
+    // ================= 2. 主题与页面路由 =================
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", appState.theme);
+      document.getElementById("themeLabel").textContent =
+        appState.theme === "dark" ? "护眼羊皮纸" : "深邃暗黑";
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === "dark" ? "parchment" : "dark";
+      applyTheme();
+      saveLocalState();
+    }
+
+    function switchPage(pageKey) {
+      document.querySelectorAll(".page-section").forEach((el) => el.classList.add("hidden"));
+      const target = document.getElementById(`page-${pageKey}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        const active = btn.dataset.nav === pageKey;
+        btn.classList.toggle("bg-indigo-600/20", active);
+        btn.classList.toggle("text-indigo-300", active);
+        btn.classList.toggle("font-semibold", active);
+      });
+
+      if (pageKey === "reader") renderReader();
+      if (pageKey === "discover") renderDiscoverGrid(true);
+      if (pageKey === "community") renderCommunity();
+      if (pageKey === "dashboard") renderDashboard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    // ================= 3. Hero 精读拆解引擎 =================
+    function quickDemoBook(slug) {
+      appState.currentBookSlug = slug;
+      saveLocalState();
+      switchPage("reader");
+      showToast("已载入精读拆解");
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("heroRawText").value = String(reader.result || "").slice(0, 6000);
+        if (!document.getElementById("heroBookInput").value.trim()) {
+          document.getElementById("heroBookInput").value = file.name.replace(/\.(txt|md)$/i, "");
+        }
+        showToast(`已载入文件：${file.name}`);
+      };
+      reader.readAsText(file);
+    }
+
+    function runInstantDigest() {
+      const titleRaw = document.getElementById("heroBookInput").value.trim();
+      const extraText = document.getElementById("heroRawText").value.trim();
+      if (!titleRaw && !extraText) {
+        showToast("请先输入书名或粘贴文本内容");
+        return;
+      }
+
+      const matched = SEED_BOOKS.find(
+        (b) => b.title.includes(titleRaw) || b.slug.toLowerCase() === titleRaw.toLowerCase()
+      );
+      if (matched) {
+        appState.currentBookSlug = matched.slug;
+        saveLocalState();
+        switchPage("reader");
+        return;
+      }
+
+      const cleanTitle = titleRaw ? (titleRaw.startsWith("《") ? titleRaw : `《${titleRaw}》`) : "《自选文本精读》";
+      const customSlug = "custom-" + Date.now();
+      const snippet = extraText ? extraText.slice(0, 140) + "..." : "围绕核心问题展开系统性推演，强调认知升级与行动落地。";
+
+      const generatedBook = {
+        id: customSlug,
+        slug: customSlug,
+        title: cleanTitle,
+        author: "AI 精读引擎提炼",
+        category: "个人成长",
+        readTime: 10,
+        likes: 1,
+        saves: 1,
+        isFeatured: false,
+        oneLiner: `围绕 ${cleanTitle} 的核心命题，提炼可落地的认知框架与行动步骤。`,
+        viewpoints: [
+          {
+            id: "c-1",
+            title: "1. 核心问题与底层前提",
+            summary: "明确议题边界与关键假设，避免在错误前提下过度努力。",
+            detail: `针对 ${cleanTitle} 的主题内容：${snippet}。先把核心定义讲清楚，再拆解因果链条。`,
+            isFree: true
+          },
+          {
+            id: "c-2",
+            title: "2. 关键机制与反常识洞察",
+            summary: "识别决定结果的核心变量，区分表象噪音与结构驱动力。",
+            detail: "许多看似复杂的现象背后，往往由 2-3 个关键驱动因子决定；抓住主线能显著提升判断效率。",
+            isFree: false
+          },
+          {
+            id: "c-3",
+            title: "3. 落地迁移与风险边界",
+            summary: "将书中观点转化为小步快跑的实验，同时设定止损或修正条件。",
+            detail: "任何方法论都有适用边界，先在小范围验证反馈，再逐步扩大投入规模。",
+            isFree: false
+          }
+        ],
+        framework: "问题定义 → 机制拆解 → 小步验证与复盘迭代。",
+        checklist: [
+          `用 3 句话向他人复述 ${cleanTitle} 的核心结论`,
+          "挑出 1 条本周即可执行的微小行动并记录结果"
+        ],
+        goldenQuote: `${cleanTitle} 最值得带走的一句话：先看清结构，再决定发力方向。`
+      };
+
+      SEED_BOOKS.unshift(generatedBook);
+      appState.currentBookSlug = generatedBook.slug;
+      saveLocalState();
+      switchPage("reader");
+      showToast("精读报告已生成");
+    }
+
+    // ================= 4. 三栏精读详情页与付费墙 =================
+    function getCurrentBook() {
+      return SEED_BOOKS.find((b) => b.slug === appState.currentBookSlug) || SEED_BOOKS[0];
+    }
+
+    function renderReader() {
+      const book = getCurrentBook();
+      document.getElementById("readerCategory").textContent = book.category;
+      document.getElementById("readerTitle").textContent = book.title;
+      document.getElementById("readerAuthor").textContent = `${book.author} · 预计精读 ${book.readTime} 分钟`;
+      document.getElementById("readerOneLiner").textContent = book.oneLiner;
+      document.getElementById("readerFramework").textContent = book.framework;
+
+      const shelfItem = appState.bookshelf.find((item) => item.slug === book.slug);
+      const progress = shelfItem ? shelfItem.progress : 25;
+      document.getElementById("readerProgressText").textContent = `${progress}%`;
+      document.getElementById("readerProgressBar").style.width = `${progress}%`;
+
+      // 大纲导览
+      const outlineEl = document.getElementById("readerOutlineList");
+      outlineEl.innerHTML = book.viewpoints
+        .map(
+          (vp, idx) => `
+          <li>
+            <a href="#vp-card-${idx}" class="block px-3 py-2 rounded-xl hover:bg-white/5 transition truncate">
+              ${vp.title} ${!vp.isFree && !appState.isPro ? "🔒" : ""}
+            </a>
+          </li>`
+        )
+        .join("");
+
+      // 核心观点（Free 用户仅前 30% / 首个观点免费，其余触发付费墙）
+      const vpContainer = document.getElementById("readerViewpoints");
+      vpContainer.innerHTML = book.viewpoints
+        .map((vp, idx) => {
+          const locked = !vp.isFree && !appState.isPro;
+          return `
+            <div id="vp-card-${idx}" class="p-4 rounded-xl border border-[var(--border-subtle)] glass-elevated relative overflow-hidden">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <h4 class="font-bold text-sm sm:text-base">${vp.title}</h4>
+                ${
+                  locked
+                    ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">Pro 深度解锁</span>`
+                    : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">免费可读</span>`
+                }
+              </div>
+              <p class="text-xs sm:text-sm font-medium mb-2">${vp.summary}</p>
+              <div class="${locked ? "paywall-blur" : ""}">
+                <p class="text-xs sm:text-sm text-muted-custom leading-relaxed">${vp.detail}</p>
+              </div>
+              ${
+                locked
+                  ? `<div class="mt-3">
+                      <button onclick="openPaywallModal('解锁《${book.title}》全部深度拆解与行动指南')"
+                        class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
+                        解锁该深度观点
+                      </button>
+                    </div>`
+                  : ""
+              }
+            </div>`;
+        })
+        .join("");
+
+      // 行动清单
+      const checklistEl = document.getElementById("readerChecklist");
+      checklistEl.innerHTML = book.checklist
+        .map(
+          (item) => `
+          <li class="flex items-start gap-2.5 p-3 rounded-xl glass-elevated">
+            <input type="checkbox" class="mt-1 accent-indigo-500" onchange="updateBookProgressOnCheck(this)" />
+            <span>${item}</span>
+          </li>`
+        )
+        .join("");
+    }
+
+    function updateBookProgressOnCheck(checkbox) {
+      const book = getCurrentBook();
+      const allBoxes = Array.from(document.querySelectorAll("#readerChecklist input[type='checkbox']"));
+      const checkedCount = allBoxes.filter((b) => b.checked).length;
+      const pct = Math.min(100, 25 + Math.round((checkedCount / Math.max(1, allBoxes.length)) * 75));
+
+      let item = appState.bookshelf.find((x) => x.slug === book.slug);
+      if (!item) {
+        item = { slug: book.slug, title: book.title, author: book.author, status: "reading", progress: pct };
+        appState.bookshelf.push(item);
+      } else {
+        item.progress = pct;
+        if (pct === 100) item.status = "finished";
+      }
+      saveLocalState();
+      document.getElementById("readerProgressText").textContent = `${pct}%`;
+      document.getElementById("readerProgressBar").style.width = `${pct}%`;
+      if (checkbox.checked) showToast(`阅读进度已更新至 ${pct}%`);
+    }
+
+    function addCurrentBookToShelf() {
+      const book = getCurrentBook();
+      const exists = appState.bookshelf.some((x) => x.slug === book.slug);
+      if (!exists) {
+        appState.bookshelf.unshift({
+          slug: book.slug,
+          title: book.title,
+          author: book.author,
+          status: "reading",
+          progress: 25
+        });
+        saveLocalState();
+      }
+      showToast(`已将 ${book.title} 加入云端书架`);
+    }
+
+    function saveHighlightNote() {
+      const book = getCurrentBook();
+      const quote = document.getElementById("highlightQuoteInput").value.trim() || book.goldenQuote;
+      const note = document.getElementById("highlightNoteInput").value.trim() || "结合当前场景沉淀的一条启发。";
+
+      appState.highlights.unshift({
+        id: "h-" + Date.now(),
+        bookTitle: book.title,
+        quote,
+        note,
+        tag: book.category
+      });
+      saveLocalState();
+      document.getElementById("highlightQuoteInput").value = "";
+      document.getElementById("highlightNoteInput").value = "";
+      showToast("划线与批注已存入云端书房");
+    }
+
+    function sendCompanionQuestion() {
+      const input = document.getElementById("companionInput");
+      const q = input.value.trim();
+      if (!q) return;
+
+      const book = getCurrentBook();
+      const box = document.getElementById("companionMessages");
+      box.innerHTML += `
+        <div class="p-2.5 rounded-xl bg-indigo-600 text-white ml-6">${escapeHtml(q)}</div>
+        <div class="p-3 rounded-xl glass-elevated mr-2 leading-relaxed">
+          围绕《${escapeHtml(book.title)}》的“${book.viewpoints[0].title}”：建议你先拆解当前处境中的可控变量，用 1 个具体案例验证假设，再决定是否扩大投入。
+        </div>`;
+      input.value = "";
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function exportCurrentBookMarkdown() {
+      if (!appState.isPro) {
+        openPaywallModal("导出完整精读 Markdown 为 Pro 会员专属功能");
+        return;
+      }
+      const book = getCurrentBook();
+      const md = [
+        `# ${book.title}（${book.author}）`,
+        `> 一句话主旨：${book.oneLiner}`,
+        `## 核心观点`,
+        ...book.viewpoints.map((v) => `### ${v.title}\n- 摘要：${v.summary}\n- 深度拆解：${v.detail}`),
+        `## 逻辑框架\n${book.framework}`,
+        `## 行动指南\n` + book.checklist.map((c) => `- [ ] ${c}`).join("\n")
+      ].join("\n\n");
+
+      downloadTextFile(`${book.slug}-精读笔记.md`, md);
+      showToast("已导出 Markdown 精读文件");
+    }
+
+    function openPosterModal() {
+      const book = getCurrentBook();
+      document.getElementById("posterQuoteText").textContent = `“${book.goldenQuote}”`;
+      document.getElementById("posterBookMeta").textContent = `${book.title} · ${book.author} | MindDigest 书萃`;
+      openModal("posterModal");
+    }
+
+    function copyPosterText() {
+      const quote = document.getElementById("posterQuoteText").textContent;
+      const meta = document.getElementById("posterBookMeta").textContent;
+      navigator.clipboard?.writeText(`${quote}\n—— ${meta}`);
+      showToast("金句卡片文案已复制");
+      closeModal("posterModal");
+    }
+
+    // ================= 5. 无限瀑布流推荐页 =================
+    const CATEGORIES = ["全部", "商业管理", "心理学", "个人成长", "硬核科技", "哲学社科"];
+
+    function renderDiscoverGrid(reset = false) {
+      if (reset) appState.discoverPage = 1;
+
+      const catBar = document.getElementById("discoverCategories");
+      catBar.innerHTML = CATEGORIES.map((cat) => {
+        const active = appState.discoverCategory === cat;
+        return `<button onclick="selectDiscoverCategory('${cat}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+            active ? "bg-indigo-600 text-white" : "glass-elevated hover:opacity-90"
+          }">${cat}</button>`;
+      }).join("");
+
+      const sortBy = document.getElementById("discoverSort").value;
+      let list = SEED_BOOKS.filter(
+        (b) => appState.discoverCategory === "全部" || b.category === appState.discoverCategory
+      );
+
+      if (sortBy === "hot") list = [...list].sort((a, b) => b.likes - a.likes);
+      if (sortBy === "featured") list = [...list].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
+      if (sortBy === "community") list = [...list].reverse();
+
+      // 无限滚动模拟扩展（每页追加一批卡片，保持流畅体验）
+      const expanded = [];
+      for (let i = 0; i < appState.discoverPage; i++) {
+        list.forEach((b, idx) => {
+          expanded.push({
+            ...b,
+            _cardKey: `${b.slug}-p${i}-${idx}`,
+            _displayTitle: i === 0 ? b.title : `${b.title} · 进阶书单 #${i + 1}`
+          });
+        });
+      }
+
+      const grid = document.getElementById("discoverGrid");
+      grid.innerHTML = expanded
+        .map(
+          (item) => `
+          <div class="glass rounded-2xl p-5 flex flex-col justify-between hover:-translate-y-1 transition duration-200">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-3">
+                <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 font-medium">${item.category}</span>
+                <span class="text-muted-custom">${item.readTime} min · ♥ ${item.likes}</span>
+              </div>
+              <h3 class="text-lg font-bold mb-2">${escapeHtml(item._displayTitle)}</h3>
+              <p class="text-xs text-muted-custom mb-3">${escapeHtml(item.author)}</p>
+              <p class="text-xs sm:text-sm leading-relaxed text-muted-custom line-clamp-3">${escapeHtml(item.oneLiner)}</p>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+              <button onclick="openBookFromDiscover('${item.slug}')"
+                class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
+                开始精读
+              </button>
+              <button onclick="quickSaveBook('${item.slug}', '${escapeHtml(item.title)}', '${escapeHtml(item.author)}')"
+                class="px-3 py-1.5 rounded-xl glass-elevated text-xs font-semibold hover:opacity-90">
+                + 书架
+              </button>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      document.getElementById("infiniteSentinel").textContent =
+        `已展示 ${expanded.length} 张精读书卡 · 继续向下滚动自动加载更多`;
+    }
+
+    function selectDiscoverCategory(cat) {
+      appState.discoverCategory = cat;
+      saveLocalState();
+      renderDiscoverGrid(true);
+    }
+
+    function openBookFromDiscover(slug) {
+      appState.currentBookSlug = slug;
+      saveLocalState();
+      switchPage("reader");
+    }
+
+    function quickSaveBook(slug, title, author) {
+      if (!appState.bookshelf.some((x) => x.slug === slug)) {
+        appState.bookshelf.unshift({ slug, title, author, status: "want_to_read", progress: 0 });
+        saveLocalState();
+      }
+      showToast(`已收藏 ${title} 到书架`);
+    }
+
+    function setupInfiniteObserver() {
+      const sentinel = document.getElementById("infiniteSentinel");
+      if (!sentinel || !("IntersectionObserver" in window)) return;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const isDiscoverVisible = !document.getElementById("page-discover").classList.contains("hidden");
+          if (entries[0].isIntersecting && isDiscoverVisible && appState.discoverPage < 4) {
+            appState.discoverPage += 1;
+            renderDiscoverGrid(false);
+          }
+        },
+        { rootMargin: "120px" }
+      );
+      observer.observe(sentinel);
+    }
+
+    // ================= 6. 书社共创页 =================
+    function publishCommunityPost() {
+      const bookTitleRaw = document.getElementById("postBookTitle").value.trim();
+      const category = document.getElementById("postCategory").value;
+      const oneLiner = document.getElementById("postOneLiner").value.trim();
+      const content = document.getElementById("postContent").value.trim();
+
+      if (!bookTitleRaw || !content) {
+        showToast("请填写书名与共创笔记内容");
+        return;
+      }
+
+      const bookTitle = bookTitleRaw.startsWith("《") ? bookTitleRaw : `《${bookTitleRaw}》`;
+      appState.communityPosts.unshift({
+        id: "p-" + Date.now(),
+        author: appState.profile.nickname || "书萃探索者",
+        bookTitle,
+        category,
+        oneLiner: oneLiner || content.slice(0, 50),
+        content,
+        upvotes: 1
+      });
+      saveLocalState();
+
+      document.getElementById("postBookTitle").value = "";
+      document.getElementById("postOneLiner").value = "";
+      document.getElementById("postContent").value = "";
+      renderCommunity();
+      showToast("共创笔记已发布");
+    }
+
+    function upvotePost(id) {
+      const post = appState.communityPosts.find((p) => p.id === id);
+      if (!post) return;
+      post.upvotes += 1;
+      saveLocalState();
+      renderCommunity();
+    }
+
+    function renderCommunity() {
+      const feed = document.getElementById("communityFeed");
+      feed.innerHTML = appState.communityPosts
+        .map(
+          (p) => `
+          <div class="glass rounded-2xl p-5 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-indigo-400">${escapeHtml(p.author)} · ${escapeHtml(p.bookTitle)}</span>
+              <span class="px-2.5 py-0.5 rounded-full glass-elevated">${escapeHtml(p.category)}</span>
+            </div>
+            <p class="text-sm font-bold">${escapeHtml(p.oneLiner)}</p>
+            <p class="text-xs sm:text-sm text-muted-custom leading-relaxed">${escapeHtml(p.content)}</p>
+            <div class="pt-2 flex items-center justify-between">
+              <button onclick="upvotePost('${p.id}')" class="px-3 py-1 rounded-xl glass-elevated text-xs font-semibold hover:opacity-90">
+                ▲ 赞同 (${p.upvotes})
+              </button>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      const leaders = [
+        { name: appState.profile.nickname || "书萃探索者", score: 128 + appState.communityPosts.length * 12 },
+        { name: "林深", score: 114 },
+        { name: "苏晚", score: 96 }
+      ].sort((a, b) => b.score - a.score);
+
+      document.getElementById("leaderboardList").innerHTML = leaders
+        .map(
+          (l, idx) => `
+          <div class="flex items-center justify-between p-3 rounded-xl glass-elevated">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+              <span class="font-semibold text-xs sm:text-sm">${escapeHtml(l.name)}</span>
+            </div>
+            <span class="text-xs font-bold text-amber-400">${l.score} 影响力</span>
+          </div>`
+        )
+        .join("");
+    }
+
+    // ================= 7. 个人中心、云端书架与笔记 =================
+    function renderDashboard() {
+      const nick = appState.profile.nickname || "书萃探索者";
+      document.getElementById("dashNickname").textContent = nick;
+      document.getElementById("dashAvatarLetter").textContent = nick.slice(0, 1).toUpperCase();
+      document.getElementById("profileNicknameInput").value = nick;
+      document.getElementById("profilePrefInput").value = (appState.profile.preferences || []).join(", ");
+
+      const tierPill = document.getElementById("dashTierPill");
+      const proBadge = document.getElementById("proBadge");
+      if (appState.isPro) {
+        tierPill.textContent = "Pro 年度会员";
+        tierPill.className = "text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold";
+        proBadge.textContent = "PRO 会员";
+      } else {
+        tierPill.textContent = "Free 免费版";
+        tierPill.className = "text-xs px-2.5 py-0.5 rounded-full bg-slate-500/20 text-muted-custom";
+        proBadge.textContent = "Free 版";
+      }
+
+      document.getElementById("dashSyncStatus").textContent = currentUser
+        ? `已登录 Supabase 云端账号：${currentUser.email}`
+        : "当前使用本地持久化存储（配置 Supabase Key 并登录后自动跨设备同步）";
+
+      const shelfEl = document.getElementById("myBookshelfList");
+      if (!appState.bookshelf.length) {
+        shelfEl.innerHTML = `<p class="text-xs text-muted-custom">书架还是空的，去“无限推荐”或“精读工作台”添加吧。</p>`;
+      } else {
+        shelfEl.innerHTML = appState.bookshelf
+          .map(
+            (item) => `
+            <div class="p-3.5 rounded-xl glass-elevated flex items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-sm">${escapeHtml(item.title)}</div>
+                <div class="text-xs text-muted-custom">${escapeHtml(item.author)} · 进度 ${item.progress}%</div>
+              </div>
+              <button onclick="openBookFromDiscover('${item.slug}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">
+                继续读
+              </button>
+            </div>`
+          )
+          .join("");
+      }
+
+      const hlEl = document.getElementById("myHighlightsList");
+      if (!appState.highlights.length) {
+        hlEl.innerHTML = `<p class="text-muted-custom">暂无划线笔记，在精读详情页即可随时保存。</p>`;
+      } else {
+        hlEl.innerHTML = appState.highlights
+          .map(
+            (h) => `
+            <div class="p-3.5 rounded-xl glass-elevated space-y-1">
+              <div class="text-[11px] font-bold text-indigo-400">${escapeHtml(h.bookTitle)} · ${escapeHtml(h.tag || "笔记")}</div>
+              <p class="font-medium leading-relaxed">“${escapeHtml(h.quote)}”</p>
+              <p class="text-muted-custom">批注：${escapeHtml(h.note)}</p>
+            </div>`
+          )
+          .join("");
+      }
+    }
+
+    function saveProfileSettings() {
+      const nick = document.getElementById("profileNicknameInput").value.trim() || "书萃探索者";
+      const prefsRaw = document.getElementById("profilePrefInput").value.trim();
+      appState.profile.nickname = nick;
+      appState.profile.preferences = prefsRaw
+        ? prefsRaw.split(/[,，]/).map((s) => s.trim()).filter(Boolean)
+        : ["商业管理"];
+      saveLocalState();
+      renderDashboard();
+      showToast("个人资料已保存");
+    }
+
+    function exportHighlightsMarkdown() {
+      const md = [
+        `# ${appState.profile.nickname} 的云端读书笔记`,
+        ...appState.highlights.map(
+          (h, i) => `## ${i + 1}. ${h.bookTitle}\n- 金句：${h.quote}\n- 批注：${h.note}`
+        )
+      ].join("\n\n");
+      downloadTextFile("minddigest-云端笔记.md", md);
+      showToast("已导出全部云端笔记");
+    }
+
+    // ================= 8. 付费墙与 Supabase 集成 =================
+    function openPaywallModal(reasonText) {
+      document.getElementById("paywallReason").textContent = reasonText || "解锁全部深度拆解与无限导出";
+      openModal("paywallModal");
+    }
+
+    function activateProDemo() {
+      appState.isPro = true;
+      saveLocalState();
+      closeModal("paywallModal");
+      renderReader();
+      renderDashboard();
+      showToast("Pro 会员已激活，全部深度拆解已解锁");
+    }
+
+    function initSupabaseClient() {
+      const key = appState.supabaseKey?.trim();
+      if (!key || !window.supabase) return;
+      try {
+        sbClient = window.supabase.createClient(SUPABASE_URL, key);
+        sbClient.auth.getUser().then(({ data }) => {
+          currentUser = data?.user || null;
+          updateAuthUI();
+          if (currentUser) loadFromSupabase();
+        });
+      } catch (e) {
+        console.warn("Supabase 初始化提示:", e);
+      }
+    }
+
+    function saveSupabaseConfig() {
+      const key = document.getElementById("sbKeyInput").value.trim();
+      if (!key) {
+        showToast("请输入有效的 Supabase Publishable Key");
+        return;
+      }
+      appState.supabaseKey = key;
+      saveLocalState();
+      initSupabaseClient();
+      showToast("已保存 Supabase 配置");
+    }
+
+    async function signInEmail() {
+      if (!sbClient) {
+        showToast("请先保存 Supabase Publishable Key");
+        return;
+      }
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        showToast(`登录失败：${error.message}`);
+        return;
+      }
+      currentUser = data.user;
+      updateAuthUI();
+      await loadFromSupabase();
+      closeModal("authModal");
+      renderDashboard();
+      showToast("登录成功，云端数据已同步");
+    }
+
+    async function signUpEmail() {
+      if (!sbClient) {
+        showToast("请先保存 Supabase Publishable Key");
+        return;
+      }
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const { error } = await sbClient.auth.signUp({ email, password });
+      if (error) {
+        showToast(`注册失败：${error.message}`);
+        return;
+      }
+      showToast("注册请求已提交，请查收验证邮件后登录");
+    }
+
+    async function signOutUser() {
+      if (sbClient) await sbClient.auth.signOut();
+      currentUser = null;
+      updateAuthUI();
+      closeModal("authModal");
+      renderDashboard();
+      showToast("已退出登录");
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById("authActionBtn");
+      const signOutBtn = document.getElementById("signOutBtn");
+      if (currentUser) {
+        btn.textContent = currentUser.email?.split("@")[0] || "已登录";
+        signOutBtn.classList.remove("hidden");
+      } else {
+        btn.textContent = "登录 / 同步";
+        signOutBtn.classList.add("hidden");
+      }
+    }
+
+    async function syncToSupabaseIfReady() {
+      if (!sbClient || !currentUser) return;
+      try {
+        await sbClient.from("profiles").upsert({
+          id: currentUser.id,
+          email: currentUser.email,
+          nickname: appState.profile.nickname,
+          reading_preferences: appState.profile.preferences,
+          is_pro: appState.isPro,
+          updated_at: new Date().toISOString()
+        });
+      } catch {
+        // 静默兜底，不影响本地操作
+      }
+    }
+
+    async function loadFromSupabase() {
+      if (!sbClient || !currentUser) return;
+      try {
+        const { data: prof } = await sbClient
+          .from("profiles")
+          .select("nickname, reading_preferences, is_pro")
+          .eq("id", currentUser.id)
+          .single();
+        if (prof) {
+          appState.profile.nickname = prof.nickname || appState.profile.nickname;
+          appState.profile.preferences = prof.reading_preferences || appState.profile.preferences;
+          appState.isPro = Boolean(prof.is_pro);
+          saveLocalState();
+          renderDashboard();
+        }
+      } catch {
+        // 初次建表或无记录时忽略
+      }
+    }
+
+    // ================= 9. 工具函数与初始化 =================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // 启动初始化
+    applyTheme();
+    if (appState.supabaseKey) {
+      document.getElementById("sbKeyInput").value = appState.supabaseKey;
+      initSupabaseClient();
+    }
+    switchPage("hero");
+    setupInfiniteObserver();
+  </script>
+</body>
+</html>
